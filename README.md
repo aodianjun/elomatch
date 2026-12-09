@@ -9,6 +9,19 @@
 
 构建产物：`build/libs/elomatch-1.0.0.jar`
 
+## 多平台包
+
+`dist/` 下已放好四个可直接安装的 jar：
+
+| 平台 | 文件 | 运行环境 |
+| --- | --- | --- |
+| Fabric | `dist/elomatch-fabric-1.0.0.jar` | Fabric Loader 0.20.1 + Fabric API 0.169.0+26.3 |
+| Bukkit | `dist/elomatch-bukkit-1.0.0.jar` | Spigot/Paper 26.3 |
+| Paper | `dist/elomatch-paper-1.0.0.jar` | Paper 26.3 |
+| NeoForge | `dist/elomatch-neoforge-1.0.0.jar` | NeoForge 26.3.0.119+ |
+
+校验和见 `dist/SHA256SUMS.txt`。多平台差异、构建方式和实测状态见 [`platforms/README.md`](platforms/README.md)。
+
 ## 模式切换
 
 ```text

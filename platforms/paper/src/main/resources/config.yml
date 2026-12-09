@@ -1,0 +1,9 @@
+mode: BOTH
+startElo: 1000.0
+maxElo: 3000.0
+protectBelow: 1150.0
+protectCooldownSeconds: 90
+spawnIntervalTicks: 60
+maxMobsPerPlayer: 55
+visiblePower: 120.0
+hiddenPower: 0.7

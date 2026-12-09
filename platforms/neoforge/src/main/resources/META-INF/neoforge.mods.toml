@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[12,)"
+license = "CC0-1.0"
+
+[[mods]]
+modId = "elomatch"
+version = "1.0.0"
+displayName = "ELO Matchmaking"
+description = '''ELO-based matchmaking for Minecraft 26.3: visible difficulty events and hidden stat rigging.'''
+authors = "ColdCoffee"
+
+[[dependencies.elomatch]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.3.0.119,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.elomatch]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.3]"
+ordering = "NONE"
+side = "BOTH"

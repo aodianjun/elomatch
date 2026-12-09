@@ -1,0 +1,15 @@
+name: ELO-Matchmaking
+version: 1.0.0
+main: com.coldcoffee.elomatch.bukkit.EloMatchPlugin
+api-version: '26.3'
+description: ELO matchmaking with visible and hidden difficulty rigging.
+author: ColdCoffee
+commands:
+  elomatch:
+    description: ELO matchmaking commands
+    usage: /elomatch help
+    aliases: [elo]
+permissions:
+  elomatch.admin:
+    description: Manage ELO mode and players
+    default: op

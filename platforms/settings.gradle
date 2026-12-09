@@ -1,0 +1,5 @@
+rootProject.name = 'elomatch-platforms'
+
+include 'neoforge'
+include 'bukkit'
+include 'paper'

@@ -2,4 +2,8 @@
 build/
 run/
 prodtest/
+platforms/*/build/
+platforms/*/libs/
+platforms/lib/
+platforms/.gradle/
 *.log

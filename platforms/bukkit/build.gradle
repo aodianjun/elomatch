@@ -1,0 +1,32 @@
+plugins {
+	id 'java'
+}
+
+group = 'com.coldcoffee'
+version = '1.0.0'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	maven {
+		url = 'https://repo.papermc.io/repository/maven-public/'
+	}
+}
+
+dependencies {
+	compileOnly 'io.papermc.paper:paper-api:26.3.build.214-stable'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
+
+jar {
+	archiveBaseName = 'elomatch-bukkit'
+	archiveVersion = '1.0.0'
+}

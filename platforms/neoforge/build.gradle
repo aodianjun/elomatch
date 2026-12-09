@@ -1,0 +1,34 @@
+plugins {
+	id 'java'
+}
+
+group = 'com.coldcoffee'
+version = '1.0.0'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+dependencies {
+	compileOnly fileTree(dir: 'libs', include: '*.jar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
+
+jar {
+	archiveBaseName = 'elomatch-neoforge'
+	archiveVersion = '1.0.0'
+	manifest {
+		attributes(
+			'Specification-Title': 'elomatch',
+			'Specification-Vendor': 'ColdCoffee',
+			'Implementation-Title': 'ELO Matchmaking',
+			'Implementation-Version': project.version
+		)
+	}
+}
