@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "elomatch",
+	"version": "${version}",
+	"name": "ELO Matchmaking",
+	"description": "把排位赛塞进 Minecraft：ELO 决定怪物强度、掉落、村民交易和末地龙数量。支持明改与暗改。",
+	"authors": [
+		"ColdCoffee"
+	],
+	"license": "CC0-1.0",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.coldcoffee.elomatch.EloMatchMod"
+		]
+	},
+	"mixins": [
+		"elomatch.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

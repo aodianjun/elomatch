@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "com.coldcoffee.elomatch.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"EnderDragonFightMixin",
+		"LivingEntityMixin",
+		"PlayerMixin",
+		"VillagerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
