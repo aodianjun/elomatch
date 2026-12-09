@@ -120,6 +120,16 @@ public final class EloVillagerTrades {
 			}
 		}
 
+		// 3. 暗改价格偏移：高分暗中加价、低分暗中打折；用 specialPriceDiff，不刷提示
+		if (EloConfig.isHidden()) {
+			int priceDiff = EloHidden.villagerPriceDiff(customer);
+			if (priceDiff != 0) {
+				for (MerchantOffer offer : offers) {
+					offer.setSpecialPriceDiff(priceDiff);
+				}
+			}
+		}
+
 		// 2. 明改整活：仅在 VISIBLE 开启时，按 ELO 概率给任意村民显式追加额外附魔书交易
 		if (EloConfig.isVisible()) {
 			int existing = 0;
