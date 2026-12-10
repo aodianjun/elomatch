@@ -10,6 +10,7 @@ import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.potion.PotionEffectTypeCategory;
 import org.bukkit.util.Vector;
 
 import java.util.List;
@@ -108,6 +109,53 @@ public final class EloHiddenBukkit {
 		}
 		double d = d(player);
 		double factor = d >= 0.0 ? 1.0 + Math.min(0.35, 0.15 * d) : 1.0 - Math.min(0.25, 0.12 * (-d));
+		return Math.max(1, (int) Math.round(original * factor));
+	}
+
+	public static double meleeDamage(Player player, double damage) {
+		if (!active()) {
+			return damage;
+		}
+		double d = d(player);
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		if (d >= 0.25 && random.nextDouble() < Math.min(0.35, 0.12 + 0.10 * d)) {
+			return damage * 0.75;
+		}
+		if (d <= -0.20 && random.nextDouble() < 0.20) {
+			return damage * 1.20;
+		}
+		return damage;
+	}
+
+	public static double shieldDamage(Player player, double damage) {
+		if (!active()) {
+			return damage;
+		}
+		double d = d(player);
+		return d >= 0.0 ? damage * (1.0 + 0.15 * d) : damage * (1.0 - 0.15 * (-d));
+	}
+
+	public static int effectDuration(Player player, org.bukkit.potion.PotionEffect effect) {
+		if (!active() || effect.getDuration() <= 0) {
+			return effect.getDuration();
+		}
+		double d = d(player);
+		boolean beneficial = effect.getType().getCategory() == PotionEffectTypeCategory.BENEFICIAL;
+		double factor;
+		if (d >= 0.0) {
+			factor = beneficial ? 1.0 - Math.min(0.25, 0.10 * d) : 1.0 + Math.min(0.30, 0.12 * d);
+		} else {
+			factor = beneficial ? 1.0 + Math.min(0.20, 0.10 * (-d)) : 1.0 - Math.min(0.20, 0.10 * (-d));
+		}
+		return Math.max(20, (int) Math.round(effect.getDuration() * factor));
+	}
+
+	public static int anvilCost(Player player, int original) {
+		if (!active()) {
+			return original;
+		}
+		double d = d(player);
+		double factor = d >= 0.0 ? 1.0 + Math.min(0.35, 0.18 * d) : 1.0 - Math.min(0.25, 0.15 * (-d));
 		return Math.max(1, (int) Math.round(original * factor));
 	}
 

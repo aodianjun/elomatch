@@ -14,7 +14,8 @@
 		"MobMixin",
 		"PlayerMixin",
 		"ProjectileMixin",
-		"VillagerMixin"
+		"VillagerMixin",
+		"LootTableMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

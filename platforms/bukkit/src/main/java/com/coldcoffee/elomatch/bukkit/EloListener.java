@@ -31,8 +31,10 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -40,16 +42,21 @@ import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.view.AnvilView;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class EloListener implements Listener {
 	private final EloMatchPlugin plugin;
+	private final Set<UUID> reapplyingEffects = ConcurrentHashMap.newKeySet();
 	private boolean spawningExtra;
 	private boolean endRolled;
 	private int dragonCount;
@@ -97,6 +104,7 @@ public final class EloListener implements Listener {
 		double d = EloDifficulty.factor(profile);
 		double cut = d >= 0.0 ? 1.0 / (1.0 + 0.75 * d) : 1.0 + 0.45 * (-d);
 		event.setDamage(event.getDamage() * cut);
+		event.setDamage(EloHiddenBukkit.meleeDamage(attacker, event.getDamage()));
 
 		if (d <= -0.10) {
 			double finalDamage = event.getFinalDamage();
@@ -113,6 +121,11 @@ public final class EloListener implements Listener {
 		double visible = EloDifficulty.visibleDamageMultiplier(profile, mobSource);
 		double hidden = EloDifficulty.hiddenDamageMultiplier(profile, mobSource);
 		event.setDamage(event.getDamage() * EloDifficulty.clamp(visible * hidden, 0.05, 5000.0));
+
+		ItemStack active = player.getActiveItem();
+		if (active != null && active.getType() == Material.SHIELD) {
+			event.setDamage(EloHiddenBukkit.shieldDamage(player, event.getDamage()));
+		}
 
 		long now = System.currentTimeMillis();
 		double health = player.getHealth();
@@ -467,6 +480,50 @@ public final class EloListener implements Listener {
 		EloHiddenBukkit.adjustItem(item.getItemStack(), event.getPlayer());
 		if (item.getItemStack().getAmount() <= 0) {
 			item.remove();
+		}
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+	public void onPotion(EntityPotionEffectEvent event) {
+		if (!EloHiddenBukkit.active() || !(event.getEntity() instanceof Player player)) {
+			return;
+		}
+		if (event.getAction() != EntityPotionEffectEvent.Action.ADDED
+				&& event.getAction() != EntityPotionEffectEvent.Action.CHANGED) {
+			return;
+		}
+		PotionEffect effect = event.getNewEffect();
+		if (effect == null) {
+			return;
+		}
+		if (!reapplyingEffects.add(player.getUniqueId())) {
+			return;
+		}
+		try {
+			int duration = EloHiddenBukkit.effectDuration(player, effect);
+			if (duration != effect.getDuration()) {
+				event.setCancelled(true);
+				player.addPotionEffect(new PotionEffect(effect.getType(), duration, effect.getAmplifier(),
+						effect.isAmbient(), effect.hasParticles(), effect.hasIcon()));
+			}
+		} finally {
+			reapplyingEffects.remove(player.getUniqueId());
+		}
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST)
+	public void onPrepareAnvil(PrepareAnvilEvent event) {
+		if (!EloHiddenBukkit.active()) {
+			return;
+		}
+		AnvilView view = event.getView();
+		if (!(view.getPlayer() instanceof Player player)) {
+			return;
+		}
+		int cost = view.getRepairCost();
+		int adjusted = EloHiddenBukkit.anvilCost(player, cost);
+		if (adjusted != cost) {
+			view.setRepairCost(adjusted);
 		}
 	}
 }

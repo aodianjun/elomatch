@@ -117,6 +117,32 @@ public final class EloLoot {
 		return playerParam(context, LootContextParams.DIRECT_ATTACKING_ENTITY);
 	}
 
+	public static boolean adjustStack(LootContext context, ItemStack stack) {
+		if (EloConfig.isOff() || stack.isEmpty()) {
+			return true;
+		}
+		ServerPlayer player = findPlayer(context);
+		if (player == null) {
+			return true;
+		}
+		EloProfile profile = EloStore.get(player);
+		double d = EloDifficulty.factor(profile);
+		double multiplier = 1.0;
+		if (EloConfig.isVisible()) {
+			multiplier *= 1.0 + 0.0015 * Math.max(0.0, profile.elo - 1000.0);
+		}
+		if (EloConfig.isHidden()) {
+			multiplier *= d >= 0.0 ? 1.0 / (1.0 + 0.7 * d) : 1.0 + 0.35 * (-d);
+		}
+		multiplier = EloDifficulty.clamp(multiplier, 0.05, 10.0);
+		int count = (int) Math.round(stack.getCount() * multiplier);
+		if (count <= 0) {
+			return false;
+		}
+		stack.setCount(Math.min(stack.getItem().getDefaultMaxStackSize(), count));
+		return true;
+	}
+
 	private static ServerPlayer playerParam(LootContext context, ContextKey<Entity> key) {
 		if (!context.hasParameter(key)) {
 			return null;
