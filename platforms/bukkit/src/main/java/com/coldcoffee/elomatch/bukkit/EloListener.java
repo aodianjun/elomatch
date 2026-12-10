@@ -313,6 +313,7 @@ public final class EloListener implements Listener {
 			EloMobAttributes.applyVisible(entity, near, d);
 		} else if (EloConfig.isHidden()) {
 			EloHiddenBukkit.applyHiddenMobAttributes(plugin, entity, near);
+			entity.setRemoveWhenFarAway(d < 0.50);
 			if (entity instanceof Creeper creeper) {
 				EloHiddenBukkit.applyCreeper(creeper, near);
 			}

@@ -66,6 +66,7 @@ public final class EloMatchPlugin extends JavaPlugin {
 			EloHiddenBukkit.applyPlayerAttributes(this, player);
 			if (growBabies) {
 				growBabies(player);
+				tickVillagers(player);
 			}
 			if (now - profile.lastDamageMs >= 300_000L && now - profile.lastRewardMs >= 300_000L) {
 				profile.lastRewardMs = now;
@@ -88,6 +89,26 @@ public final class EloMatchPlugin extends JavaPlugin {
 		for (org.bukkit.entity.Entity entity : player.getWorld().getNearbyEntities(player.getLocation(), 32.0, 32.0, 32.0)) {
 			if (entity instanceof Ageable ageable && ageable.getAge() < 0) {
 				ageable.setAge(ageable.getAge() + (d >= 0.0 ? -1 : 1));
+			}
+		}
+	}
+
+	private void tickVillagers(Player player) {
+		if (!EloHiddenBukkit.active()) {
+			return;
+		}
+		double d = EloHiddenBukkit.d(player);
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		for (org.bukkit.entity.Entity entity : player.getWorld().getNearbyEntities(player.getLocation(), 32.0, 32.0, 32.0)) {
+			if (!(entity instanceof org.bukkit.entity.Villager villager)) {
+				continue;
+			}
+			if (d >= 0.30) {
+				// 高分：把今日补货次数顶到上限，村民基本不再补货
+				villager.setRestocksToday(Math.max(villager.getRestocksToday(), 2));
+			} else if (d <= -0.20 && villager.getRestocksToday() > 0 && random.nextDouble() < 0.35) {
+				// 低分：偶尔直接补货，交易列表更快刷新
+				villager.restock();
 			}
 		}
 	}
