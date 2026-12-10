@@ -167,6 +167,10 @@ public final class EloListener implements Listener {
 			}
 		}
 
+		if (event instanceof EntityDamageByEntityEvent by && by.getDamager() instanceof Monster) {
+			EloLagBukkit.onMobHit(plugin, player);
+		}
+
 		profile.lastDamageMs = now;
 		profile.punish += Math.min(2.0, finalDamage * 0.03);
 		profile.elo = EloDifficulty.clamp(profile.elo - Math.min(1.5, finalDamage * 0.06), 0.0, EloConfig.maxElo);
@@ -183,6 +187,7 @@ public final class EloListener implements Listener {
 		}
 		Entity entity = event.getEntity();
 		if (entity instanceof Player player) {
+			EloLagBukkit.clear(player.getUniqueId());
 			EloProfile profile = EloStore.get(player);
 			profile.deaths++;
 			profile.punish += 4.0;
@@ -418,7 +423,7 @@ public final class EloListener implements Listener {
 		} else if (projectile.getShooter() instanceof LivingEntity shooter) {
 			Player near = EloUtil.nearestPlayer(shooter.getLocation(), 64.0);
 			if (near != null) {
-				EloHiddenBukkit.jitterProjectile(projectile, near);
+				EloHiddenBukkit.jitterMobProjectile(projectile, near);
 			}
 		}
 	}

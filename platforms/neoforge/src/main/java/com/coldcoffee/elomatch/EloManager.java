@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Enemy;
 
 public final class EloManager {
 	private static long tickCounter;
@@ -34,6 +35,7 @@ public final class EloManager {
 	}
 
 	public static void onLeave(ServerPlayer player) {
+		EloLag.clear(player.getUUID());
 		EloCombat.applyPlayerAttributes(player);
 	}
 
@@ -49,6 +51,9 @@ public final class EloManager {
 		profile.lastDamageMs = now;
 		profile.punish += Math.min(2.0, damageTaken * 0.03);
 		profile.elo = EloDifficulty.clamp(profile.elo - Math.min(1.5, damageTaken * 0.06), 0.0, EloConfig.maxElo);
+		if (source.getEntity() instanceof Enemy) {
+			EloLag.onMobHit(player, profile);
+		}
 
 		if (EloConfig.isVisible() && damageTaken >= 4.0F && now - profile.lastMessageMs > 20_000L) {
 			profile.lastMessageMs = now;
@@ -61,6 +66,7 @@ public final class EloManager {
 			return;
 		}
 		if (entity instanceof ServerPlayer player) {
+			EloLag.clear(player.getUUID());
 			EloProfile profile = EloStore.get(player);
 			profile.deaths++;
 			profile.punish += 4.0;
@@ -93,6 +99,7 @@ public final class EloManager {
 	}
 
 	public static void onServerTick(MinecraftServer server) {
+		EloLag.tick(server);
 		tickCounter++;
 		if (tickCounter % 20L == 0L) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {

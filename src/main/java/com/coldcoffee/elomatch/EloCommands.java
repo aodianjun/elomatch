@@ -109,8 +109,7 @@ public final class EloCommands {
 		return 1;
 	}
 
-	private static int reset(CommandSourceStack source, ServerPlayer target) {
-		EloStore.reset(target.getUUID());
+	private static int reset(CommandSourceStack source, ServerPlayer target) {		EloStore.reset(target.getUUID());
 		source.sendSuccess(() -> Component.literal(target.getScoreboardName() + " 的 ELO 已重置为 " + Math.round(EloConfig.startElo) + "。"), true);
 		return 1;
 	}

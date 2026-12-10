@@ -5,6 +5,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Creeper;
+import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -27,6 +28,7 @@ public final class EloMatchPlugin extends JavaPlugin {
 	);
 
 	private EloListener listener;
+	private int slowTick;
 
 	@Override
 	public void onEnable() {
@@ -55,18 +57,37 @@ public final class EloMatchPlugin extends JavaPlugin {
 			return;
 		}
 		long now = System.currentTimeMillis();
+		boolean growBabies = ++slowTick % 5 == 0;
 		for (Player player : Bukkit.getOnlinePlayers()) {
 			if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) {
 				continue;
 			}
 			EloProfile profile = EloStore.get(player);
 			EloHiddenBukkit.applyPlayerAttributes(this, player);
+			if (growBabies) {
+				growBabies(player);
+			}
 			if (now - profile.lastDamageMs >= 300_000L && now - profile.lastRewardMs >= 300_000L) {
 				profile.lastRewardMs = now;
 				profile.elo = EloDifficulty.clamp(profile.elo + 8.0, 0.0, EloConfig.maxElo);
 				if (EloConfig.isVisible()) {
 					EloUtil.msg(player, "检测到高手：5 分钟没挨打，已为你匹配更高强度。");
 				}
+			}
+		}
+	}
+
+	private void growBabies(Player player) {
+		if (!EloHiddenBukkit.active()) {
+			return;
+		}
+		double d = EloHiddenBukkit.d(player);
+		if (d > -0.20 && d < 0.20) {
+			return;
+		}
+		for (org.bukkit.entity.Entity entity : player.getWorld().getNearbyEntities(player.getLocation(), 32.0, 32.0, 32.0)) {
+			if (entity instanceof Ageable ageable && ageable.getAge() < 0) {
+				ageable.setAge(ageable.getAge() + (d >= 0.0 ? -1 : 1));
 			}
 		}
 	}

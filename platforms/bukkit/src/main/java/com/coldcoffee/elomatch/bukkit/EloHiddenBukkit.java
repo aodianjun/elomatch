@@ -182,6 +182,23 @@ public final class EloHiddenBukkit {
 		projectile.setVelocity(velocity);
 	}
 
+	public static void jitterMobProjectile(org.bukkit.entity.Projectile projectile, Player player) {
+		if (!active() || player == null) {
+			return;
+		}
+		double d = d(player);
+		double factor = d >= 0.0 ? 1.0 - 0.35 * d : 1.0 + 0.30 * (-d);
+		double scale = 0.035 * factor;
+		Vector velocity = projectile.getVelocity();
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		velocity.add(new Vector(
+				(random.nextDouble() * 2.0 - 1.0) * scale,
+				(random.nextDouble() * 2.0 - 1.0) * scale,
+				(random.nextDouble() * 2.0 - 1.0) * scale
+		));
+		projectile.setVelocity(velocity);
+	}
+
 	public static double lootMultiplier(Player player) {
 		if (!active()) {
 			return 1.0;

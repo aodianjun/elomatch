@@ -116,6 +116,7 @@ public final class EloCommands implements CommandExecutor, TabCompleter {
 		sender.sendMessage(ChatColor.GRAY + "/elomatch set <玩家> <ELO>");
 		sender.sendMessage(ChatColor.GRAY + "/elomatch reset [玩家]");
 		sender.sendMessage(ChatColor.GRAY + "/elomatch reroll");
+		sender.sendMessage(ChatColor.GRAY + "/elomatch unseal");
 	}
 
 	@Override
