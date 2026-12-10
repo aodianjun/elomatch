@@ -1,4 +1,4 @@
-404e549a0e7b4703744655b5b82a5db770c48cc4ff4da3a6b03306707cf68e98 *elomatch-bukkit-1.0.0.jar
-ec51f29a82257a429670d26bcf262c1046de3aa4f0dec407634f58c1c2cb4e0b *elomatch-fabric-1.0.0.jar
-adaedac9ac8cf813df94592ca8b541db53a5e5ad56159d50ff7a8b42d1119582 *elomatch-neoforge-1.0.0.jar
-404e549a0e7b4703744655b5b82a5db770c48cc4ff4da3a6b03306707cf68e98 *elomatch-paper-1.0.0.jar
+a34f4849d7fbff7cc50abde4d12fc39fbdfb16eaabe0740244ed122b47de4aeb *elomatch-bukkit-1.0.0.jar
+0db7afdf1098864baaa8364d96bfaa0f171ee34415fea25645ea7c8006f327fa *elomatch-fabric-1.0.0.jar
+3e14e2025b636a0f6c441c66fd151f2c2a4a8ef6ae0751aff27530fcb3764411 *elomatch-neoforge-1.0.0.jar
+a34f4849d7fbff7cc50abde4d12fc39fbdfb16eaabe0740244ed122b47de4aeb *elomatch-paper-1.0.0.jar

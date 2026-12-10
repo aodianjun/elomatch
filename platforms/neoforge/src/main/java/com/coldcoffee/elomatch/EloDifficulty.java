@@ -5,7 +5,8 @@ public final class EloDifficulty {
 	}
 
 	public static double factor(EloProfile profile) {
-		return clamp((profile.elo - EloConfig.startElo) / 1000.0, -1.0, 2.0);
+		double elo = EloChicken.effectiveElo(profile);
+		return clamp((elo - EloConfig.startElo) / 1000.0, -1.0, 2.0);
 	}
 
 	public static String tier(double elo) {

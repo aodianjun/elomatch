@@ -70,14 +70,16 @@ public final class EloCommands {
 			return 0;
 		}
 		EloProfile profile = EloStore.get(player);
-		boolean protect = profile.elo <= EloConfig.protectBelow || profile.deaths >= 3;
-		String text = String.format("ELO %.0f [%s] | 模式 %s | 死亡 %d | 击杀 %d | 保护 %s",
-				profile.elo, EloDifficulty.tier(profile.elo), EloConfig.mode, profile.deaths, profile.kills, protect ? "开启" : "关闭");
+		boolean chicken = EloChicken.isChicken(profile);
+		boolean protect = !chicken && (profile.elo <= EloConfig.protectBelow || profile.deaths >= 3);
+		String text = String.format("ELO %.0f [%s] | 模式 %s | 死亡 %d | 击杀 %d | 作用分 %.1f | 鸡爪值 %.2f | 判定 %s | 保护 %s",
+				profile.elo, EloDifficulty.tier(profile.elo), EloConfig.mode, profile.deaths, profile.kills,
+				profile.objectiveImpact, EloChicken.score(profile), EloChicken.label(profile), protect ? "开启" : "关闭");
 		source.sendSuccess(() -> Component.literal(text).withStyle(ChatFormatting.GOLD), false);
 		if (isOp(source)) {
 			double d = EloDifficulty.factor(profile);
-			String detail = String.format("暗改倍率：玩家攻击 x%.2f，攻速 x%.2f，生命 %+.0f；惩罚值 %.1f",
-					EloDifficulty.playerAttackMultiplier(d), EloDifficulty.playerAttackSpeedMultiplier(d),
+			String detail = String.format("有效ELO %.0f / 暗改倍率：玩家攻击 x%.2f，攻速 x%.2f，生命 %+.0f；惩罚值 %.1f",
+					EloChicken.effectiveElo(profile), EloDifficulty.playerAttackMultiplier(d), EloDifficulty.playerAttackSpeedMultiplier(d),
 					EloDifficulty.playerHealthDelta(d), profile.punish);
 			source.sendSuccess(() -> Component.literal(detail).withStyle(ChatFormatting.DARK_GRAY), false);
 		}

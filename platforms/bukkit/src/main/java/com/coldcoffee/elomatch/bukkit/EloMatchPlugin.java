@@ -64,6 +64,7 @@ public final class EloMatchPlugin extends JavaPlugin {
 			}
 			EloProfile profile = EloStore.get(player);
 			EloHiddenBukkit.applyPlayerAttributes(this, player);
+			EloChickenBukkit.trackDistance(player);
 			if (growBabies) {
 				growBabies(player);
 				tickVillagers(player);

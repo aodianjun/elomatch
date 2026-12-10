@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -102,6 +103,13 @@ public final class NeoEvents {
 	@SubscribeEvent
 	public void onRegisterCommands(RegisterCommandsEvent event) {
 		EloCommands.register(event.getDispatcher());
+	}
+
+	@SubscribeEvent
+	public void onBlockBreak(BreakBlockEvent event) {
+		if (event.getPlayer() instanceof ServerPlayer player) {
+			EloChicken.addObjective(player, EloChicken.BLOCK_IMPACT);
+		}
 	}
 
 	@SubscribeEvent

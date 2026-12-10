@@ -103,10 +103,15 @@ public final class EloCommands implements CommandExecutor, TabCompleter {
 
 	private void status(CommandSender sender, Player target) {
 		EloProfile p = EloStore.get(target);
-		boolean protect = p.elo <= EloConfig.protectBelow || p.deaths >= 3;
+		boolean chicken = EloChickenBukkit.isChicken(p);
+		boolean protect = !chicken && (p.elo <= EloConfig.protectBelow || p.deaths >= 3);
 		sender.sendMessage(ChatColor.GOLD + target.getName() + " | ELO " + Math.round(p.elo)
 				+ " [" + EloDifficulty.tier(p.elo) + "] | 模式 " + EloConfig.mode
-				+ " | 死亡 " + p.deaths + " | 击杀 " + p.kills + " | 保护 " + (protect ? "开" : "关"));
+				+ " | 死亡 " + p.deaths + " | 击杀 " + p.kills
+				+ " | 作用分 " + String.format("%.1f", p.objectiveImpact)
+				+ " | 鸡爪值 " + String.format("%.2f", EloChickenBukkit.score(p))
+				+ " | 判定 " + EloChickenBukkit.label(p)
+				+ " | 保护 " + (protect ? "开" : "关"));
 	}
 
 	private void help(CommandSender sender) {

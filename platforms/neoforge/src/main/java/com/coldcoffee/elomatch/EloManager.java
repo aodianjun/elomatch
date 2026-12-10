@@ -70,9 +70,9 @@ public final class EloManager {
 			EloProfile profile = EloStore.get(player);
 			profile.deaths++;
 			profile.punish += 4.0;
-			addElo(player, -20.0, "鸡爪行为", true);
+			addElo(player, -20.0, "养号/送头", true);
 			if (EloConfig.isVisible()) {
-				message(player, "已记录：ELO -20，惩罚难度 +4。一直死说明你没发力。", false);
+				message(player, "已记录：ELO -20，惩罚难度 +4。养号/送头会压评分，但鸡爪流看的是低评分高作用。", false);
 			}
 			return;
 		}
@@ -80,8 +80,12 @@ public final class EloManager {
 		if (attacker instanceof ServerPlayer player) {
 			EloProfile profile = EloStore.get(player);
 			profile.kills++;
-			double reward = entity instanceof EnderDragon || entity instanceof WitherBoss ? 40.0 : 6.0;
-			addElo(player, reward, entity instanceof EnderDragon || entity instanceof WitherBoss ? "击杀首领" : "击杀", false);
+			boolean boss = entity instanceof EnderDragon || entity instanceof WitherBoss;
+			double reward = boss ? 40.0 : 6.0;
+			if (boss) {
+				EloChicken.addObjective(player, EloChicken.BOSS_IMPACT);
+			}
+			addElo(player, reward, boss ? "击杀首领" : "击杀", false);
 			if (EloConfig.isVisible() && profile.kills % 5 == 0) {
 				message(player, "击杀数 " + profile.kills + "，ELO " + Math.round(profile.elo) + "。匹配强度继续上升。", true);
 			}
@@ -104,6 +108,7 @@ public final class EloManager {
 		if (tickCounter % 20L == 0L) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				EloCombat.applyPlayerAttributes(player);
+				EloChicken.trackDistance(player);
 				checkNoDamage(player);
 			}
 		}

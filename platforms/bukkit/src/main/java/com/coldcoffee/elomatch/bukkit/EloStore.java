@@ -40,11 +40,16 @@ public final class EloStore {
 				p.kills = s.getInt("kills", 0);
 				p.saved = s.getInt("saved", 0);
 				p.punish = s.getDouble("punish", 0.0);
+				p.objectiveImpact = s.getDouble("objectiveImpact", 0.0);
+				p.lastX = s.getDouble("lastX", 0.0);
+				p.lastY = s.getDouble("lastY", 0.0);
+				p.lastZ = s.getDouble("lastZ", 0.0);
 				p.lastDamageMs = s.getLong("lastDamageMs", 0L);
 				p.lastTotemMs = s.getLong("lastTotemMs", 0L);
 				p.lastHiddenSaveMs = s.getLong("lastHiddenSaveMs", 0L);
 				p.lastMessageMs = s.getLong("lastMessageMs", 0L);
 				p.lastRewardMs = s.getLong("lastRewardMs", 0L);
+				p.lastChickenMsgMs = s.getLong("lastChickenMsgMs", 0L);
 				PROFILES.put(id, p);
 			} catch (IllegalArgumentException ignored) {
 			}
@@ -61,11 +66,16 @@ public final class EloStore {
 			yaml.set(base + ".kills", p.kills);
 			yaml.set(base + ".saved", p.saved);
 			yaml.set(base + ".punish", p.punish);
+			yaml.set(base + ".objectiveImpact", p.objectiveImpact);
+			yaml.set(base + ".lastX", p.lastX);
+			yaml.set(base + ".lastY", p.lastY);
+			yaml.set(base + ".lastZ", p.lastZ);
 			yaml.set(base + ".lastDamageMs", p.lastDamageMs);
 			yaml.set(base + ".lastTotemMs", p.lastTotemMs);
 			yaml.set(base + ".lastHiddenSaveMs", p.lastHiddenSaveMs);
 			yaml.set(base + ".lastMessageMs", p.lastMessageMs);
 			yaml.set(base + ".lastRewardMs", p.lastRewardMs);
+			yaml.set(base + ".lastChickenMsgMs", p.lastChickenMsgMs);
 		}
 		try {
 			if (!plugin.getDataFolder().exists()) {

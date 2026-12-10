@@ -20,6 +20,9 @@ public final class EloProtection {
 			return true;
 		}
 		EloProfile profile = EloStore.get(player);
+		if (EloChicken.isChicken(profile)) {
+			return true;
+		}
 		boolean midLow = profile.elo <= EloConfig.protectBelow || profile.deaths >= 3;
 		if (!midLow) {
 			return true;

@@ -25,6 +25,7 @@ import org.bukkit.entity.Wither;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -121,7 +122,6 @@ public final class EloListener implements Listener {
 		double visible = EloDifficulty.visibleDamageMultiplier(profile, mobSource);
 		double hidden = EloDifficulty.hiddenDamageMultiplier(profile, mobSource);
 		event.setDamage(event.getDamage() * EloDifficulty.clamp(visible * hidden, 0.05, 5000.0));
-
 		ItemStack active = player.getActiveItem();
 		if (active != null && active.getType() == Material.SHIELD) {
 			event.setDamage(EloHiddenBukkit.shieldDamage(player, event.getDamage()));
@@ -130,7 +130,8 @@ public final class EloListener implements Listener {
 		long now = System.currentTimeMillis();
 		double health = player.getHealth();
 		double finalDamage = event.getFinalDamage();
-		boolean midLow = profile.elo <= EloConfig.protectBelow || profile.deaths >= 3;
+		boolean chicken = EloChickenBukkit.isChicken(profile);
+		boolean midLow = !chicken && (profile.elo <= EloConfig.protectBelow || profile.deaths >= 3);
 
 		if (midLow && finalDamage >= health) {
 			if (EloConfig.isHidden() && !EloConfig.isVisible()) {
@@ -193,7 +194,7 @@ public final class EloListener implements Listener {
 			profile.punish += 4.0;
 			profile.elo = EloDifficulty.clamp(profile.elo - 20.0, 0.0, EloConfig.maxElo);
 			if (EloConfig.isVisible()) {
-				EloUtil.msg(player, "已记录：ELO -20，惩罚难度 +4。一直死说明你没发力。");
+				EloUtil.msg(player, "已记录：ELO -20，惩罚难度 +4。养号/送头会压评分，但鸡爪流看的是低评分高作用。");
 			}
 			return;
 		}
@@ -211,6 +212,9 @@ public final class EloListener implements Listener {
 				|| entity.getType() == EntityType.EVOKER
 				|| entity.getType() == EntityType.RAVAGER;
 		profile.elo = EloDifficulty.clamp(profile.elo + (boss ? 40.0 : 6.0), 0.0, EloConfig.maxElo);
+		if (boss) {
+			EloChickenBukkit.addObjective(killer, EloChickenBukkit.BOSS_IMPACT);
+		}
 		adjustDrops(event, killer, profile);
 		if (EloConfig.isVisible() && profile.kills % 5 == 0) {
 			EloUtil.msg(killer, "击杀数 " + profile.kills + "，ELO " + Math.round(profile.elo) + "。匹配强度继续上升。");
@@ -389,6 +393,11 @@ public final class EloListener implements Listener {
 		if (event.getRightClicked() instanceof Villager villager) {
 			EloTrades.manipulate(villager, event.getPlayer());
 		}
+	}
+
+	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+	public void onBlockBreak(BlockBreakEvent event) {
+		EloChickenBukkit.addObjective(event.getPlayer(), EloChickenBukkit.BLOCK_IMPACT);
 	}
 
 	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
