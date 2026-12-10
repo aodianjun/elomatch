@@ -3,9 +3,8 @@ package com.coldcoffee.elomatch;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -22,12 +21,8 @@ public final class EloLoot {
 		if (EloConfig.isOff() || drops.isEmpty()) {
 			return;
 		}
-		if (!context.hasParameter(LootContextParams.THIS_ENTITY) || !context.hasParameter(LootContextParams.ATTACKING_ENTITY)) {
-			return;
-		}
-		Entity victim = context.getOptional(LootContextParams.THIS_ENTITY);
-		Entity attacker = context.getOptional(LootContextParams.ATTACKING_ENTITY);
-		if (!(victim instanceof LivingEntity) || victim instanceof Player || !(attacker instanceof ServerPlayer player)) {
+		ServerPlayer player = findPlayer(context);
+		if (player == null) {
 			return;
 		}
 
@@ -108,5 +103,25 @@ public final class EloLoot {
 			drops.addAll(adjusted);
 		} catch (UnsupportedOperationException ignored) {
 		}
+	}
+
+	private static ServerPlayer findPlayer(LootContext context) {
+		ServerPlayer player = playerParam(context, LootContextParams.THIS_ENTITY);
+		if (player != null) return player;
+		player = playerParam(context, LootContextParams.ATTACKING_ENTITY);
+		if (player != null) return player;
+		player = playerParam(context, LootContextParams.INTERACTING_ENTITY);
+		if (player != null) return player;
+		player = playerParam(context, LootContextParams.TARGET_ENTITY);
+		if (player != null) return player;
+		return playerParam(context, LootContextParams.DIRECT_ATTACKING_ENTITY);
+	}
+
+	private static ServerPlayer playerParam(LootContext context, ContextKey<Entity> key) {
+		if (!context.hasParameter(key)) {
+			return null;
+		}
+		Entity entity = context.getOptional(key);
+		return entity instanceof ServerPlayer player ? player : null;
 	}
 }

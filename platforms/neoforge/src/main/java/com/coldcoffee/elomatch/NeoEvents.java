@@ -9,7 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,9 +17,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
-import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -64,29 +61,8 @@ public final class NeoEvents {
 	}
 
 	@SubscribeEvent
-	public void onDamagePre(LivingDamageEvent.Pre event) {
-		if (EloConfig.isOff()) {
-			return;
-		}
-		float original = event.getNewDamage();
-		float adjusted = EloCombat.adjustIncomingDamage(event.getEntity(), event.getSource(), original);
-		if (Math.abs(adjusted - original) > 1.0E-4F) {
-			event.setNewDamage(adjusted);
-		}
-	}
-
-	@SubscribeEvent
 	public void onDamagePost(LivingDamageEvent.Post event) {
 		EloManager.afterDamage(event.getEntity(), event.getSource(), event.getOriginalDamage(), event.getHealthDamage(), false);
-	}
-
-	@SubscribeEvent
-	public void onHeal(LivingHealEvent event) {
-		float original = event.getAmount();
-		float adjusted = EloCombat.adjustHealing(event.getEntity(), original);
-		if (Math.abs(adjusted - original) > 1.0E-4F) {
-			event.setAmount(adjusted);
-		}
 	}
 
 	@SubscribeEvent
@@ -182,13 +158,6 @@ public final class NeoEvents {
 				}
 			}
 			stack.setCount(Math.min(max, count));
-		}
-	}
-
-	@SubscribeEvent
-	public void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-		if (event.getTarget() instanceof Villager villager) {
-			EloVillagerTrades.manipulateOffers(villager, villager.getOffers());
 		}
 	}
 }

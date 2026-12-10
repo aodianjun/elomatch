@@ -60,6 +60,7 @@ public final class EloMatchPlugin extends JavaPlugin {
 				continue;
 			}
 			EloProfile profile = EloStore.get(player);
+			EloHiddenBukkit.applyPlayerAttributes(this, player);
 			if (now - profile.lastDamageMs >= 300_000L && now - profile.lastRewardMs >= 300_000L) {
 				profile.lastRewardMs = now;
 				profile.elo = EloDifficulty.clamp(profile.elo + 8.0, 0.0, EloConfig.maxElo);

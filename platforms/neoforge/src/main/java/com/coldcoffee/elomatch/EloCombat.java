@@ -29,12 +29,29 @@ public final class EloCombat {
 	private static final Identifier PLAYER_SPEED = id("player_speed");
 	private static final Identifier PLAYER_HEALTH = id("player_health");
 	private static final Identifier PLAYER_LUCK = id("player_luck");
+	private static final Identifier PLAYER_REACH = id("player_reach");
+	private static final Identifier PLAYER_BLOCK_REACH = id("player_block_reach");
+	private static final Identifier PLAYER_GRAVITY = id("player_gravity");
+	private static final Identifier PLAYER_JUMP = id("player_jump");
+	private static final Identifier PLAYER_FALL_DAMAGE = id("player_fall_damage");
+	private static final Identifier PLAYER_SAFE_FALL = id("player_safe_fall");
+	private static final Identifier PLAYER_ATTACK_KB = id("player_attack_kb");
+	private static final Identifier PLAYER_KB_RESIST = id("player_kb_resist");
+	private static final Identifier PLAYER_SWEEP = id("player_sweep");
+	private static final Identifier PLAYER_SNEAK = id("player_sneak");
+	private static final Identifier PLAYER_BURN = id("player_burn");
+	private static final Identifier PLAYER_OXYGEN = id("player_oxygen");
+	private static final Identifier PLAYER_WATER = id("player_water");
+	private static final Identifier PLAYER_MINING = id("player_mining");
+	private static final Identifier PLAYER_BREAK = id("player_break");
 	private static final Identifier MOB_HEALTH = id("mob_health");
 	private static final Identifier MOB_DAMAGE = id("mob_damage");
 	private static final Identifier MOB_ARMOR = id("mob_armor");
 	private static final Identifier MOB_ATTACK_SPEED = id("mob_attack_speed");
 	private static final Identifier MOB_MOVEMENT = id("mob_movement");
 	private static final Identifier MOB_KNOCKBACK_RES = id("mob_knockback_res");
+	private static final Identifier MOB_FOLLOW = id("mob_follow");
+	private static final Identifier MOB_REINFORCE = id("mob_reinforce");
 
 	private EloCombat() {
 	}
@@ -67,6 +84,38 @@ public final class EloCombat {
 
 		setModifier(player, Attributes.ATTACK_SPEED, PLAYER_SPEED, subtleSpeed, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		setModifier(player, Attributes.LUCK, PLAYER_LUCK, luck, AttributeModifier.Operation.ADD_VALUE);
+
+		// 以下全是 HUD 不可见属性：只做 5%~25% 的小幅偏置，玩家只会觉得“今天手感不对”
+		setModifier(player, Attributes.ENTITY_INTERACTION_RANGE, PLAYER_REACH,
+				d >= 0.0 ? -0.15 * d : 0.15 * (-d), AttributeModifier.Operation.ADD_VALUE);
+		setModifier(player, Attributes.BLOCK_INTERACTION_RANGE, PLAYER_BLOCK_REACH,
+				d >= 0.0 ? -0.10 * d : 0.10 * (-d), AttributeModifier.Operation.ADD_VALUE);
+		setModifier(player, Attributes.GRAVITY, PLAYER_GRAVITY,
+				d >= 0.0 ? 0.03 * d : -0.02 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		setModifier(player, Attributes.JUMP_STRENGTH, PLAYER_JUMP,
+				d >= 0.0 ? -0.04 * d : 0.05 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		setModifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, PLAYER_FALL_DAMAGE,
+				d >= 0.0 ? 0.08 * d : -0.10 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		setModifier(player, Attributes.SAFE_FALL_DISTANCE, PLAYER_SAFE_FALL,
+				d >= 0.0 ? -0.20 * d : 0.30 * (-d), AttributeModifier.Operation.ADD_VALUE);
+		setModifier(player, Attributes.ATTACK_KNOCKBACK, PLAYER_ATTACK_KB,
+				d >= 0.0 ? -0.10 * d : 0.10 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		setModifier(player, Attributes.KNOCKBACK_RESISTANCE, PLAYER_KB_RESIST,
+				d >= 0.0 ? -0.02 * d : 0.05 * (-d), AttributeModifier.Operation.ADD_VALUE);
+		setModifier(player, Attributes.SWEEPING_DAMAGE_RATIO, PLAYER_SWEEP,
+				d >= 0.0 ? -0.12 * d : 0.12 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		setModifier(player, Attributes.SNEAKING_SPEED, PLAYER_SNEAK,
+				d >= 0.0 ? -0.05 * d : 0.05 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		setModifier(player, Attributes.BURNING_TIME, PLAYER_BURN,
+				d >= 0.0 ? 0.08 * d : -0.10 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		setModifier(player, Attributes.OXYGEN_BONUS, PLAYER_OXYGEN,
+				d >= 0.0 ? -0.20 * d : 0.20 * (-d), AttributeModifier.Operation.ADD_VALUE);
+		setModifier(player, Attributes.WATER_MOVEMENT_EFFICIENCY, PLAYER_WATER,
+				d >= 0.0 ? -0.08 * d : 0.08 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		setModifier(player, Attributes.MINING_EFFICIENCY, PLAYER_MINING,
+				d >= 0.0 ? -0.05 * d : 0.08 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		setModifier(player, Attributes.BLOCK_BREAK_SPEED, PLAYER_BREAK,
+				d >= 0.0 ? -0.05 * d : 0.08 * (-d), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	}
 
 	private static void removePlayerAttributes(ServerPlayer player) {
@@ -74,6 +123,21 @@ public final class EloCombat {
 		remove(player, Attributes.ATTACK_SPEED, PLAYER_SPEED);
 		remove(player, Attributes.MAX_HEALTH, PLAYER_HEALTH);
 		remove(player, Attributes.LUCK, PLAYER_LUCK);
+		remove(player, Attributes.ENTITY_INTERACTION_RANGE, PLAYER_REACH);
+		remove(player, Attributes.BLOCK_INTERACTION_RANGE, PLAYER_BLOCK_REACH);
+		remove(player, Attributes.GRAVITY, PLAYER_GRAVITY);
+		remove(player, Attributes.JUMP_STRENGTH, PLAYER_JUMP);
+		remove(player, Attributes.FALL_DAMAGE_MULTIPLIER, PLAYER_FALL_DAMAGE);
+		remove(player, Attributes.SAFE_FALL_DISTANCE, PLAYER_SAFE_FALL);
+		remove(player, Attributes.ATTACK_KNOCKBACK, PLAYER_ATTACK_KB);
+		remove(player, Attributes.KNOCKBACK_RESISTANCE, PLAYER_KB_RESIST);
+		remove(player, Attributes.SWEEPING_DAMAGE_RATIO, PLAYER_SWEEP);
+		remove(player, Attributes.SNEAKING_SPEED, PLAYER_SNEAK);
+		remove(player, Attributes.BURNING_TIME, PLAYER_BURN);
+		remove(player, Attributes.OXYGEN_BONUS, PLAYER_OXYGEN);
+		remove(player, Attributes.WATER_MOVEMENT_EFFICIENCY, PLAYER_WATER);
+		remove(player, Attributes.MINING_EFFICIENCY, PLAYER_MINING);
+		remove(player, Attributes.BLOCK_BREAK_SPEED, PLAYER_BREAK);
 	}
 
 	private static void remove(LivingEntity entity, Holder<Attribute> attribute, Identifier id) {
@@ -145,6 +209,11 @@ public final class EloCombat {
 			setModifier(mob, Attributes.MOVEMENT_SPEED, MOB_MOVEMENT, subtleMove, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 			setModifier(mob, Attributes.ATTACK_SPEED, MOB_ATTACK_SPEED, subtleAtkSpeed, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 			setModifier(mob, Attributes.KNOCKBACK_RESISTANCE, MOB_KNOCKBACK_RES, kbResist, AttributeModifier.Operation.ADD_VALUE);
+
+			double follow = d >= 0.0 ? Math.min(0.18, 0.09 * d) : -Math.min(0.12, 0.10 * (-d));
+			double reinforce = d >= 0.0 ? Math.min(0.12, 0.06 * d) : 0.0;
+			setModifier(mob, Attributes.FOLLOW_RANGE, MOB_FOLLOW, follow, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			setModifier(mob, Attributes.SPAWN_REINFORCEMENTS_CHANCE, MOB_REINFORCE, reinforce, AttributeModifier.Operation.ADD_VALUE);
 		}
 	}
 
@@ -155,6 +224,8 @@ public final class EloCombat {
 		remove(mob, Attributes.ATTACK_SPEED, MOB_ATTACK_SPEED);
 		remove(mob, Attributes.MOVEMENT_SPEED, MOB_MOVEMENT);
 		remove(mob, Attributes.KNOCKBACK_RESISTANCE, MOB_KNOCKBACK_RES);
+		remove(mob, Attributes.FOLLOW_RANGE, MOB_FOLLOW);
+		remove(mob, Attributes.SPAWN_REINFORCEMENTS_CHANCE, MOB_REINFORCE);
 	}
 
 	/**
@@ -279,6 +350,10 @@ public final class EloCombat {
 			double mult = 1.0 / (1.0 + 0.45 * d);
 			if (player.getHealth() >= 13.5F) {
 				mult *= Math.max(0.25, 0.55 - 0.15 * d);
+			}
+			// 隐藏 combat tag：挨打后 3 秒内回血再砍半，看起来只是“刚打完架回得慢”
+			if (System.currentTimeMillis() - profile.lastDamageMs < 3000L) {
+				mult *= 0.50;
 			}
 			return (float) (amount * mult);
 		} else {

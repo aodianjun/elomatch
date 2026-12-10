@@ -1,0 +1,25 @@
+{
+	"required": true,
+	"package": "com.coldcoffee.elomatch.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AgeableMobMixin",
+		"AnvilMenuMixin",
+		"CreeperMixin",
+		"EnchantmentHelperMixin",
+		"EnderDragonFightMixin",
+		"ItemCombinerMenuAccessor",
+		"ItemStackMixin",
+		"LivingEntityMixin",
+		"MobMixin",
+		"PlayerMixin",
+		"ProjectileMixin",
+		"VillagerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

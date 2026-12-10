@@ -57,6 +57,7 @@ public final class EloTrades {
 					recipes.set(i, book(ench, level, cost, recipe));
 				}
 			}
+			applyBookPrice(recipes, d);
 			merchant.setRecipes(recipes);
 			return;
 		}
@@ -73,13 +74,25 @@ public final class EloTrades {
 				int level = d >= 0.3 ? 1 : Math.max(1, Math.min(5, ench.getMaxLevel()));
 				int cost = d >= 0.3 ? 32 + random.nextInt(30) : 8 + random.nextInt(10);
 				recipes.add(book(ench, level, Math.min(64, cost), 8, 5, 0.2F));
+				applyBookPrice(recipes, d);
 				merchant.setRecipes(recipes);
 			}
 		}
 	}
 
-	private static MerchantRecipe book(Enchantment ench, int level, int cost, MerchantRecipe original) {
-		return book(ench, level, cost, original.getMaxUses(), original.getVillagerExperience(), original.getPriceMultiplier());
+	private static void applyBookPrice(List<MerchantRecipe> recipes, double d) {
+		if (!EloConfig.isHidden()) {
+			return;
+		}
+		float factor = (float) (d >= 0.0 ? 1.25 : 0.80);
+		for (MerchantRecipe recipe : recipes) {
+			if (recipe.getResult().getType() == Material.ENCHANTED_BOOK) {
+				recipe.setPriceMultiplier(0.2F * factor);
+			}
+		}
+	}
+
+	private static MerchantRecipe book(Enchantment ench, int level, int cost, MerchantRecipe original) {		return book(ench, level, cost, original.getMaxUses(), original.getVillagerExperience(), original.getPriceMultiplier());
 	}
 
 	private static MerchantRecipe book(Enchantment ench, int level, int cost, int maxUses, int xp, float priceMultiplier) {

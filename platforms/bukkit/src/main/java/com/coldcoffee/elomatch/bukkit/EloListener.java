@@ -7,14 +7,17 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Creeper;
 import org.bukkit.entity.ElderGuardian;
 import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Evoker;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Ravager;
 import org.bukkit.entity.Villager;
 import org.bukkit.entity.Warden;
@@ -22,19 +25,27 @@ import org.bukkit.entity.Wither;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class EloListener implements Listener {
@@ -282,6 +293,11 @@ public final class EloListener implements Listener {
 				}
 			}
 			EloMobAttributes.applyVisible(entity, near, d);
+		} else if (EloConfig.isHidden()) {
+			EloHiddenBukkit.applyHiddenMobAttributes(plugin, entity, near);
+			if (entity instanceof Creeper creeper) {
+				EloHiddenBukkit.applyCreeper(creeper, near);
+			}
 		}
 	}
 
@@ -353,6 +369,104 @@ public final class EloListener implements Listener {
 	public void onInteract(PlayerInteractEntityEvent event) {
 		if (event.getRightClicked() instanceof Villager villager) {
 			EloTrades.manipulate(villager, event.getPlayer());
+		}
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+	public void onItemDamage(PlayerItemDamageEvent event) {
+		event.setDamage(EloHiddenBukkit.durability(event.getPlayer(), event.getDamage()));
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+	public void onFood(FoodLevelChangeEvent event) {
+		if (!EloHiddenBukkit.active() || !(event.getEntity() instanceof Player player)) {
+			return;
+		}
+		if (event.getFoodLevel() >= player.getFoodLevel()) {
+			return;
+		}
+		double d = EloHiddenBukkit.d(player);
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		if (d >= 0.30 && random.nextDouble() < 0.35) {
+			event.setFoodLevel(Math.max(0, event.getFoodLevel() - 1));
+		} else if (d <= -0.20 && random.nextDouble() < 0.35) {
+			event.setCancelled(true);
+		}
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST)
+	public void onProjectile(ProjectileLaunchEvent event) {
+		if (!EloHiddenBukkit.active()) {
+			return;
+		}
+		Projectile projectile = event.getEntity();
+		if (projectile.getShooter() instanceof Player player) {
+			EloHiddenBukkit.jitterProjectile(projectile, player);
+		} else if (projectile.getShooter() instanceof LivingEntity shooter) {
+			Player near = EloUtil.nearestPlayer(shooter.getLocation(), 64.0);
+			if (near != null) {
+				EloHiddenBukkit.jitterProjectile(projectile, near);
+			}
+		}
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+	public void onEnchant(EnchantItemEvent event) {
+		if (!EloHiddenBukkit.active()) {
+			return;
+		}
+		Player player = event.getEnchanter();
+		double d = EloHiddenBukkit.d(player);
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		Map<Enchantment, Integer> enchants = event.getEnchantsToAdd();
+		if (d >= 0.30 && random.nextDouble() < Math.min(0.85, 0.45 + 0.20 * d)) {
+			enchants.clear();
+			Enchantment[] trash = {Enchantment.BANE_OF_ARTHROPODS, Enchantment.BLAST_PROTECTION,
+					Enchantment.PROJECTILE_PROTECTION, Enchantment.FIRE_PROTECTION};
+			enchants.put(trash[random.nextInt(trash.length)], 1);
+		} else if (d <= -0.20 && random.nextDouble() < 0.60) {
+			enchants.clear();
+			Enchantment[] god = {Enchantment.MENDING, Enchantment.PROTECTION,
+					Enchantment.SHARPNESS, Enchantment.EFFICIENCY, Enchantment.FORTUNE, Enchantment.LOOTING};
+			Enchantment chosen = god[random.nextInt(god.length)];
+			enchants.put(chosen, Math.max(1, Math.min(5, chosen.getMaxLevel())));
+		}
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+	public void onLootGenerate(LootGenerateEvent event) {
+		if (!EloHiddenBukkit.active() || !(event.getEntity() instanceof Player player)) {
+			return;
+		}
+		List<ItemStack> loot = new ArrayList<>(event.getLoot());
+		loot.removeIf(stack -> {
+			EloHiddenBukkit.adjustItem(stack, player);
+			return stack.getAmount() <= 0;
+		});
+		event.setLoot(loot);
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+	public void onBlockDrop(BlockDropItemEvent event) {
+		if (!EloHiddenBukkit.active()) {
+			return;
+		}
+		for (Item item : event.getItems()) {
+			EloHiddenBukkit.adjustItem(item.getItemStack(), event.getPlayer());
+			if (item.getItemStack().getAmount() <= 0) {
+				item.remove();
+			}
+		}
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+	public void onFish(PlayerFishEvent event) {
+		if (!EloHiddenBukkit.active() || !(event.getCaught() instanceof Item item)) {
+			return;
+		}
+		EloHiddenBukkit.adjustItem(item.getItemStack(), event.getPlayer());
+		if (item.getItemStack().getAmount() <= 0) {
+			item.remove();
 		}
 	}
 }
